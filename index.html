@@ -1192,7 +1192,7 @@
     $('mUrl').value = l ? (l.url || '') : '';
     $('mLan').value = l ? (l.lan || '') : '';
     $('mOpen').value = l ? (l.open || 'blank') : 'blank';
-    $('mIconUrl').value = l && l.iconType === 'image' ? (l.icon || '') : '';
+    $('mIconUrl').value = (l && l.iconType === 'image' && (l.icon || '').indexOf('/icon?url=') !== 0) ? (l.icon || '') : '';
     $('mIconify').value = l && l.iconType === 'iconify' ? (l.icon || '') : '';
     curColor = l ? (l.color || '#e8762d') : '#e8762d';
     renderColors();
@@ -1277,7 +1277,7 @@
     var om = $('mOpen').value;
     if (om === 'window') link.open = 'window';
     else if (om === 'self') link.open = 'self';
-    if (mState.tab === 'image' && $('mIconUrl').value.trim()) { link.iconType = 'image'; link.icon = $('mIconUrl').value.trim(); }
+    if (mState.tab === 'image') { var iv = $('mIconUrl').value.trim(); if (!iv) iv = '/icon?url=' + encodeURIComponent(url); link.iconType = 'image'; link.icon = iv; }
     if (mState.tab === 'iconify' && $('mIconify').value.trim()) { link.iconType = 'iconify'; link.icon = $('mIconify').value.trim(); }
     if (mState.size !== '1x1') link.size = mState.size;
     var target = parseInt($('mCat').value || '0', 10);
