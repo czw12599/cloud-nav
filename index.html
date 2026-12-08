@@ -57,7 +57,7 @@
   .item-list.sorting .group-title-row { margin-left: 0; }
   .gbtns { display: inline-flex; margin-left: 8px; opacity: 0; transition: opacity .12s; }
   .group-title-row:hover .gbtns { opacity: 1; }
-  .gbtns button, .addbtn { width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); background: rgba(42,42,42,.35); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px; }
+  .gbtns button, .addbtn { width: 26px; height: 26px; margin-right: 6px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.85); background: rgba(42,42,42,.35); color: #fff; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px; }
   .gbtns button.on { background: #e8762d; border-color: #e8762d; }
   .sortbar { display: none; margin: 0 0 14px 10px; }
   .item-list.sorting .sortbar { display: block; }
@@ -539,7 +539,7 @@
       var sorting = sortCi === ci;
       html += '<div class="item-list' + (sorting ? ' sorting' : '') + '" data-group="' + ci + '"><div class="group-title-row"><span class="text-shadow">' + esc(cat.name) + '</span>'
         + '<span class="gbtns"><button class="addbtn" data-add="' + ci + '" title="添加项目">+</button>'
-        + '<button data-sort="' + ci + '" class="' + (sorting ? 'on' : '') + '" title="排序（拖动卡片调整顺序）" style="font-size:12px">⇅</button></span></div>';
+        + '<button data-sort="' + ci + '" class="' + (sorting ? 'on' : '') + '" title="排序（拖动卡片调整顺序）" >' + "<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3.5' y='3.5' width='13' height='13' rx='2.5' stroke-dasharray='3.5 3'/><path d='M13.5 13.5l6.5 3-2.9.7-1.1 2.7z' fill='currentColor' stroke='none'/></svg>" + '</button></span></div>';
       html += '<div class="sortbar"><button data-sortsave="' + ci + '">✔ 保存排序</button></div>';
       html += '<div class="' + (style === 'icon' ? 'icon-small-box' : 'icon-info-box') + '">';
       vis.forEach(function (x) {
