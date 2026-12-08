@@ -1,4 +1,4 @@
-# 网址导航（Sun Panel 风格 · 纯静态版）
+# Cloud Nav · 网址导航（Sun Panel 风格 · 纯静态版）
 
 一个仿 [Sun Panel](https://github.com/hslr-s/sun-panel) 布局与交互的个人网址导航页，**纯静态实现，零服务器、零数据库**，托管在 Cloudflare Pages 上免费运行。
 
@@ -89,6 +89,8 @@ Pages 项目 → 自定义域，按提示给域名加一条 CNAME 即可。
 - 想第一时间知道有更新：在模板仓库点 **Watch**，作者发新 Release 时你会收到通知。
 
 ## 更新日志
+
+> 2026-12-08：项目更名为 **Cloud Nav**（仓库由 nav-panel-template 改为 cloud-nav），旧地址会自动跳转，不影响已部署的站点。
 
 ### v1.0.9（2026-12-08）
 - 新增：鼠标掠过图标时图标会跳动一下（弹跳两下，第一下较高并略放大）。
