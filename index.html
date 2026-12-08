@@ -551,11 +551,11 @@
         var drag = sorting ? ' draggable="true"' : '';
         if (style === 'icon') {
           html += '<a class="item-card-small' + sizeCls(l) + '" href="' + esc(u) + '" data-ci="' + ci + '" data-li="' + li + '" title="' + esc(l.desc || l.name) + '"' + drag + '>'
-            + '<div class="item-card-small-icon" style="background:' + color + '"><span class="mk">' + esc(mark) + '</span>' + iconImg(l, u, 'small') + '</div>'
+            + '<div class="item-card-small-icon"><span class="mk">' + esc(mark) + '</span>' + iconImg(l, u, 'small') + '</div>'
             + '<div class="item-card-small-title">' + esc(l.name) + '</div></a>';
         } else {
           html += '<a class="item-card-info' + sizeCls(l) + '" href="' + esc(u) + '" data-ci="' + ci + '" data-li="' + li + '"' + drag + '>'
-            + '<div class="ici-icon"><div class="inner"><span class="mk" style="background:' + color + '">' + esc(mark) + '</span>' + iconImg(l, u, 'info') + '</div></div>'
+            + '<div class="ici-icon"><div class="inner"><span class="mk">' + esc(mark) + '</span>' + iconImg(l, u, 'info') + '</div></div>'
             + '<div class="ici-text"><div class="tbox"><div class="ici-title">' + esc(l.name) + '</div>'
             + (l.desc ? '<div class="ici-desc">' + esc(l.desc) + '</div>' : '')
             + '</div></div>'
@@ -1194,7 +1194,7 @@
     if (mState.size === '1x2') { w = 150; h = 64; }
     if (mState.size === '2x2') { w = 128; h = 128; }
     var img = src ? '<img alt="" src="' + esc(src) + '" onerror="this.remove()">' : '';
-    $('mPrevTile').innerHTML = '<div class="pt-ic" style="width:' + w + 'px;height:' + h + 'px;background:' + curColor + ';font-size:' + (mState.size === '2x2' ? 44 : 26) + 'px"><span>' + esc(mark) + '</span>' + img + '</div>'
+    $('mPrevTile').innerHTML = '<div class="pt-ic" style="width:' + w + 'px;height:' + h + 'px;font-size:' + (mState.size === '2x2' ? 44 : 26) + 'px"><span>' + esc(mark) + '</span>' + img + '</div>'
       + '<div class="pt-name">' + esc(name || '标题') + '</div>';
     var bg = $('mCanvas').querySelector('.cvbg');
     if (!$('mCanvasToggle').checked) bg.style.backgroundImage = 'url("' + (data.wallpaper || '/wallpaper.jpg') + '")';
