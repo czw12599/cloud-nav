@@ -59,6 +59,7 @@
   .group-title-row:hover .gbtns { opacity: 1; }
   .gbtns button, .addbtn { width: 28px; height: 28px; margin-right: 4px; border: none; background: transparent; color: #fff; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
   .gbtns button.on { color: #ff9f43; }
+  .gbtns button svg { pointer-events: none; }
   .sortbar { display: none; margin: 0 0 14px 10px; }
   .item-list.sorting .sortbar { display: block; }
   .sortbar button { border: 0; background: rgba(42,42,42,.65); color: #fff; border-radius: 8px; padding: 7px 18px; font-size: 13.5px; cursor: pointer; }
@@ -689,18 +690,21 @@
     window.open(url, '_blank');
   }
   $('cats').addEventListener('click', function (e) {
-    var add = e.target.getAttribute && e.target.getAttribute('data-add');
-    if (add !== null && add !== undefined && e.target.classList.contains('addbtn')) {
+    var addEl = e.target.closest ? e.target.closest('[data-add]') : null;
+    var add = addEl ? addEl.getAttribute('data-add') : null;
+    if (add !== null && add !== undefined && addEl.classList.contains('addbtn')) {
       e.preventDefault(); openItemModal(parseInt(add, 10), null); return;
     }
-    var sort = e.target.getAttribute && e.target.getAttribute('data-sort');
+    var sortEl = e.target.closest ? e.target.closest('[data-sort]') : null;
+    var sort = sortEl ? sortEl.getAttribute('data-sort') : null;
     if (sort !== null && sort !== undefined) {
       e.preventDefault();
       var sci = parseInt(sort, 10);
       sortCi = sortCi === sci ? -1 : sci;
       render(); return;
     }
-    var ss = e.target.getAttribute && e.target.getAttribute('data-sortsave');
+    var ssEl = e.target.closest ? e.target.closest('[data-sortsave]') : null;
+    var ss = ssEl ? ssEl.getAttribute('data-sortsave') : null;
     if (ss !== null && ss !== undefined) {
       e.preventDefault(); sortCi = -1; render(); markDirty('排序已调整（记得点「保存到网站」）'); return;
     }
