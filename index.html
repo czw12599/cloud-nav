@@ -566,6 +566,26 @@
       html += '</div></div>';
     });
     main.innerHTML = html || '<p class="empty-note">' + (filterTerm ? '没有匹配「' + esc(filterTerm) + '」的图标' : '还没有链接，把鼠标移到分组标题旁点「+」添加。') + '</p>';
+    persistLoadedIcons();
+  }
+  // 图标只要成功显示出来，就把实际生效的图标地址存回数据（老链接补存、/icon 取不到时换成浏览器直连到的地址）
+  function persistLoadedIcons() {
+    document.querySelectorAll('#cats img.fav').forEach(function (img) {
+      var apply = function () {
+        if (!img.naturalWidth) return;
+        var card = img.closest ? img.closest('[data-ci][data-li]') : null;
+        if (!card) return;
+        var ci = parseInt(card.getAttribute('data-ci'), 10), li = parseInt(card.getAttribute('data-li'), 10);
+        var cat = data.categories[ci]; if (!cat) return;
+        var l = cat.links[li]; if (!l) return;
+        var src = img.getAttribute('src') || '';
+        if (!src || src.indexOf('data:') === 0) return;
+        if (!l.iconType) { l.iconType = 'image'; l.icon = src; markDirty('「' + l.name + '」的图标已存入数据（记得点「保存到网站」）'); }
+        else if (l.iconType === 'image' && (l.icon || '').indexOf('/icon?url=') === 0 && l.icon !== src) { l.icon = src; markDirty('「' + l.name + '」的图标已换成可直达的地址（记得点「保存到网站」）'); }
+      };
+      if (img.complete) apply();
+      else img.addEventListener('load', apply);
+    });
   }
   function renderColors() {
     var box = $('mColors');
