@@ -1,4 +1,4 @@
-// 图标抓取（仿 Sun-Panel 逻辑）：服务端下载目标站首页源码，解析 <link rel="icon"> 声明的图标；
+// 图标抓取：服务端下载目标站首页源码，解析 <link rel="icon"> 声明的图标；
 // 找不到声明再猜 /favicon.ico、/apple-touch-icon.png；抓到后把图片直接返回给页面。
 // 本接口在 _middleware.js 的 Basic Auth 之后，只有登录后可用。
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
