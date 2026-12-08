@@ -57,8 +57,8 @@
   .item-list.sorting .group-title-row { margin-left: 0; }
   .gbtns { display: inline-flex; margin-left: 8px; opacity: 0; transition: opacity .12s; }
   .group-title-row:hover .gbtns { opacity: 1; }
-  .gbtns button, .addbtn { width: 26px; height: 26px; margin-right: 6px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.85); background: rgba(42,42,42,.35); color: #fff; font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px; }
-  .gbtns button.on { background: #e8762d; border-color: #e8762d; }
+  .gbtns button, .addbtn { width: 28px; height: 28px; margin-right: 4px; border: none; background: transparent; color: #fff; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .gbtns button.on { color: #ff9f43; }
   .sortbar { display: none; margin: 0 0 14px 10px; }
   .item-list.sorting .sortbar { display: block; }
   .sortbar button { border: 0; background: rgba(42,42,42,.65); color: #fff; border-radius: 8px; padding: 7px 18px; font-size: 13.5px; cursor: pointer; }
@@ -538,8 +538,8 @@
       var style = groupStyle(cat);
       var sorting = sortCi === ci;
       html += '<div class="item-list' + (sorting ? ' sorting' : '') + '" data-group="' + ci + '"><div class="group-title-row"><span class="text-shadow">' + esc(cat.name) + '</span>'
-        + '<span class="gbtns"><button class="addbtn" data-add="' + ci + '" title="添加项目">+</button>'
-        + '<button data-sort="' + ci + '" class="' + (sorting ? 'on' : '') + '" title="排序（拖动卡片调整顺序）" >' + "<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3.5' y='3.5' width='13' height='13' rx='2.5' stroke-dasharray='3.5 3'/><path d='M13.5 13.5l6.5 3-2.9.7-1.1 2.7z' fill='currentColor' stroke='none'/></svg>" + '</button></span></div>';
+        + '<span class="gbtns"><button class="addbtn" data-add="' + ci + '" title="添加项目">' + "<svg viewBox='0 0 24 24' width='21' height='21'><path fill='currentColor' d='M18 10h-4V6a2 2 0 0 0-4 0l.071 4H6a2 2 0 0 0 0 4l4.071-.071L10 18a2 2 0 0 0 4 0v-4.071L18 14a2 2 0 0 0 0-4'/></svg>" + '</button>'
+        + '<button data-sort="' + ci + '" class="' + (sorting ? 'on' : '') + '" title="排序（拖动卡片调整顺序）" >' + "<svg viewBox='0 0 24 24' width='21' height='21'><path fill='currentColor' d='m16 13l6.964 4.062l-2.973.85l2.125 3.681l-1.732 1l-2.125-3.68l-2.223 2.15zm-2-7h2v2h5a1 1 0 0 1 1 1v4h-2v-3H10v10h4v2H9a1 1 0 0 1-1-1v-5H6v-2h2V9a1 1 0 0 1 1-1h5zM4 14v2H2v-2zm0-4v2H2v-2zm0-4v2H2V6zm0-4v2H2V2zm4 0v2H6V2zm4 0v2h-2V2zm4 0v2h-2V2z'/></svg>" + '</button></span></div>';
       html += '<div class="sortbar"><button data-sortsave="' + ci + '">✔ 保存排序</button></div>';
       html += '<div class="' + (style === 'icon' ? 'icon-small-box' : 'icon-info-box') + '">';
       vis.forEach(function (x) {
