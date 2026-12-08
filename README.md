@@ -97,6 +97,10 @@ Pages 项目 → 自定义域，按提示给域名加一条 CNAME 即可。
 > 2026-12-08：项目更名为 **Cloud Nav**（仓库由 nav-panel-template 改为 cloud-nav），旧地址会自动跳转，不影响已部署的站点。
 > 2026-12-08：README 改版：介绍改为 AI 设计说明，新增效果预览图。
 
+### v1.0.12（2026-12-08）
+- 站点图标更换为船锚图标（favicon.ico / favicon-32.png / apple-touch-icon.png / icon-256.png 全套替换，页面引用加了版本号防缓存）。
+- 升级方法：换 `index.html` + 四个图标文件。
+
 ### v1.0.11（2026-12-08）
 - 页脚 Cloud Nav 改为链接，点击打开本项目仓库。
 - 升级方法：只换 `index.html` 一个文件。
