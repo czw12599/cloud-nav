@@ -512,7 +512,7 @@
     var onload = mode === 'info'
       ? 'this.closest(\'.ici-icon\').classList.add(\'hasicon\')'
       : 'this.parentNode.classList.add(\'hasicon\')';
-    if (l.iconType === 'image' && l.icon) return '<img class="fav" alt="" src="' + esc(l.icon) + '" onload="' + onload + '" onerror="this.remove()">';
+    if (l.iconType === 'image' && l.icon) return '<img class="fav" alt="" src="' + esc(l.icon) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
     if (l.iconType === 'iconify' && l.icon) {
       var iu = iconifyUrl(l.icon);
       if (iu) return '<img class="fav" alt="" src="' + iu + '" onload="' + onload + '" onerror="this.remove()">';
