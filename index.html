@@ -73,6 +73,16 @@
   .ici-icon img.fav { width: 50px; height: 50px; border-radius: 12px; object-fit: contain; position: relative; z-index: 1; }
   .ici-icon .mk { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #fff; position: absolute; }
   .ici-icon.hasicon .mk { visibility: hidden; }
+  /* 图标悬停跳动 */
+  @keyframes iconBounce {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-9px) scale(1.07); }
+    55% { transform: translateY(0) scale(1); }
+    75% { transform: translateY(-4px) scale(1.03); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .ici-icon:hover .inner { animation: iconBounce .55s ease; }
+  .item-card-small-icon:hover { animation: iconBounce .55s ease; }
   .ici-text { color: #fff; display: flex; align-items: center; max-width: calc(100% - 80px); min-width: 0; }
   .ici-text .tbox { width: 100%; min-width: 0; }
   .ici-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
