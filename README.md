@@ -97,6 +97,11 @@ Pages 项目 → 自定义域，按提示给域名加一条 CNAME 即可。
 > 2026-12-08：项目更名为 **Cloud Nav**（仓库由 nav-panel-template 改为 cloud-nav），旧地址会自动跳转，不影响已部署的站点。
 > 2026-12-08：README 改版：介绍改为 AI 设计说明，新增效果预览图。
 
+### v1.0.14（2026-12-09）
+- 在线壁纸改为「点搜索才出图」：打开壁纸面板、切换分类或排序都不再自动加载，点「搜索」（或在标签框按回车）才拉图；面板会给出操作提示。
+- 壁纸代理加固：`functions/wallpaper.js` 全程异常兜底，任何故障都返回 JSON，不再出现 502 错误页；上游请求加 7 秒超时，遇限流/超时自动重试，缓存读写故障自动降级；前端加载失败时也会自动重试一次。
+- 升级方法：换 `index.html` 和 `functions/wallpaper.js`。
+
 ### v1.0.13（2026-12-09）
 - 新增「在线壁纸 · Wallhaven」：壁纸面板里可按分类（全部/综合/动漫/人物）、排序（热门/最新/随机）和标签搜索在线壁纸，点选即换、照常保存。经新增的 `functions/wallpaper.js` 代理 Wallhaven API（仅 SFW、1080p 以上），成功结果在边缘缓存 30 分钟并对限流自动重试；如需更稳，可在 Pages 环境变量中加 `WALLHAVEN_KEY`（Wallhaven 账号的 API Key）走自有额度。
 - 升级方法：换 `index.html`、新增 `functions/wallpaper.js`。
