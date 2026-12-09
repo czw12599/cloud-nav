@@ -44,7 +44,20 @@ export async function onRequestGet(context) {
     api.searchParams.set("atleast", "1920x1080");
     if (sorting === "toplist") api.searchParams.set("topRange", "1M");
     if (q) api.searchParams.set("q", q);
-    if (env && env.WALLHAVEN_KEY) api.searchParams.set("apikey", env.WALLHAVEN_KEY);
+    // Key 优先读环境变量，其次读站点数据 links.json 里的 wallhavenKey（用户在壁纸面板里填、随「保存到网站」存入）
+    let key = env && env.WALLHAVEN_KEY ? String(env.WALLHAVEN_KEY).trim() : "";
+    if (!key && env && env.ASSETS) {
+      try {
+        const lr = await env.ASSETS.fetch(new URL("/links.json", request.url));
+        if (lr.ok) {
+          const d = await lr.json();
+          if (d && d.wallhavenKey) key = String(d.wallhavenKey).trim();
+        }
+      } catch (e) {
+        /* 读不到站点数据就按没 Key 处理 */
+      }
+    }
+    if (key) api.searchParams.set("apikey", key);
 
     const cacheable = sorting !== "random";
     let cache = null;
