@@ -1049,7 +1049,7 @@
       return '<div class="wall-tile' + ((data.wallpaper || '') === w.v ? ' on' : '') + '" data-di="' + i + '"><div class="wt-img" style="background:' + w.css + '"></div><div class="wt-name">' + w.name + '</div></div>';
     }).join('');
   }
-  function openWallpaper() { renderWallGrid(); renderDynGrid(); if (!onlineState.loaded && !onlineState.loading) loadOnline(true); $('wallOverlay').classList.add('open'); }
+  function openWallpaper() { renderWallGrid(); renderDynGrid(); if (!onlineState.items.length && !onlineState.loading) $('wOnlineStatus').textContent = '选好分类、排序或标签，点「搜索」出图'; $('wallOverlay').classList.add('open'); }
   $('wallGrid').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.wall-tile') : null;
     if (!t) return;
@@ -1076,16 +1076,22 @@
     if (reset) { onlineState.page = 1; onlineState.items = []; }
     onlineState.loading = true;
     $('wOnlineStatus').textContent = '加载中…';
+    loadOnlineTry(1);
+  }
+  function loadOnlineTry(retryLeft) {
     var qs = '?cats=' + onlineState.cats + '&sorting=' + onlineState.sorting + '&page=' + onlineState.page + (onlineState.q ? '&q=' + encodeURIComponent(onlineState.q) : '') + '&_t=' + Date.now();
     fetch('/wallpaper' + qs, { credentials: 'same-origin' }).then(function (r) {
       return r.text().then(function (txt) {
-        onlineState.loading = false;
         var j = null;
         try { j = JSON.parse(txt); } catch (e) { }
         if (!j) {
-          $('wOnlineStatus').textContent = txt.indexOf('登录') >= 0 ? '登录状态已过期：刷新页面重新登录后，再打开壁纸试试' : '加载失败（接口返回异常 ' + r.status + '），把这行发我看看';
+          if (txt.indexOf('登录') >= 0) { onlineState.loading = false; $('wOnlineStatus').textContent = '登录状态已过期：刷新页面重新登录后，再打开壁纸试试'; return; }
+          if (retryLeft > 0) { setTimeout(function () { loadOnlineTry(retryLeft - 1); }, 1500); return; }
+          onlineState.loading = false;
+          $('wOnlineStatus').textContent = '加载失败（接口返回异常 ' + r.status + '），把这行发我看看';
           return;
         }
+        onlineState.loading = false;
         if (!j.items) { $('wOnlineStatus').textContent = '加载失败（' + (j.error || '未知错误') + '），把这行发我看看'; return; }
         onlineState.items = onlineState.items.concat(j.items);
         onlineState.lastPage = j.lastPage || onlineState.page;
@@ -1093,7 +1099,11 @@
         $('wOnlineStatus').textContent = onlineState.items.length ? '' : '没有找到壁纸，换个标签试试';
         renderOnlineGrid();
       });
-    }).catch(function () { onlineState.loading = false; $('wOnlineStatus').textContent = '加载失败（网络不通），把这行发我看看'; });
+    }).catch(function () {
+      if (retryLeft > 0) { setTimeout(function () { loadOnlineTry(retryLeft - 1); }, 1500); return; }
+      onlineState.loading = false;
+      $('wOnlineStatus').textContent = '加载失败（网络不通），把这行发我看看';
+    });
   }
   $('wallOnlineGrid').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.wall-tile') : null;
@@ -1108,9 +1118,8 @@
     for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
     b.classList.add('on');
     onlineState.cats = b.getAttribute('data-cats');
-    loadOnline(true);
   });
-  $('wOnlineSort').addEventListener('change', function () { onlineState.sorting = this.value; loadOnline(true); });
+  $('wOnlineSort').addEventListener('change', function () { onlineState.sorting = this.value; });
   $('wOnlineGo').addEventListener('click', function () { onlineState.q = $('wOnlineQ').value.trim(); loadOnline(true); });
   $('wOnlineQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { onlineState.q = this.value.trim(); loadOnline(true); } });
   $('wOnlineMore').addEventListener('click', function () { if (onlineState.page < onlineState.lastPage) { onlineState.page++; loadOnline(false); } });
@@ -1412,10 +1421,10 @@
     $('saveMsg').textContent = '令牌已保存，再点一次「保存到网站」';
   });
   $('saveSite').addEventListener('click', function () {
-    if (!REPO) { $('saveBar').classList.add('show'); $('saveMsg').textContent = '还没配置仓库：先在仓库根目录的 config.js 里填上你的仓库名（格式 用户名/仓库名），重新部署后再来保存。'; return; }
     var token = localStorage.getItem('nav_token');
     var msg = $('saveMsg');
     $('saveBar').classList.add('show');
+    if (!REPO) { $('saveBar').classList.add('show'); $('saveMsg').textContent = '还没配置仓库：先在仓库根目录的 config.js 里填上你的仓库名（格式 用户名/仓库名），重新部署后再来保存。'; return; }
     if (!token) {
       var tr = $('tokenRow');
       tr.style.display = 'flex';
