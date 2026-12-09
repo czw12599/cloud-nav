@@ -404,6 +404,8 @@
     <div class="mLabel" style="margin-top:16px">动态壁纸</div>
     <div class="wall-grid" id="wallDynGrid"></div>
     <div class="mLabel" style="margin-top:16px">在线壁纸 · Wallhaven</div>
+    <div class="f-row"><label>API Key</label><input type="password" class="dInput grow" id="wKey" placeholder="粘贴 Wallhaven API Key（没有 Key 经常限流加载失败）"><button class="mBtn dim" id="wKeyToggle">显示</button></div>
+    <div class="f-row" style="margin-top:0"><span style="font-size:12.5px;color:#9a9aa2">wallhaven.cc 免费注册后，在「设置 → 账号」里复制 API Key 填到上面，填完记得点「保存到网站」，之后自动生效，不用去 Cloudflare。</span></div>
     <div class="f-row" style="flex-wrap:wrap;gap:6px;align-items:center">
       <div class="wp-chips" id="wOnlineCats">
         <button class="chip on" data-cats="111">全部</button>
@@ -1049,7 +1051,7 @@
       return '<div class="wall-tile' + ((data.wallpaper || '') === w.v ? ' on' : '') + '" data-di="' + i + '"><div class="wt-img" style="background:' + w.css + '"></div><div class="wt-name">' + w.name + '</div></div>';
     }).join('');
   }
-  function openWallpaper() { renderWallGrid(); renderDynGrid(); if (!onlineState.items.length && !onlineState.loading) $('wOnlineStatus').textContent = '选好分类、排序或标签，点「搜索」出图'; $('wallOverlay').classList.add('open'); }
+  function openWallpaper() { renderWallGrid(); renderDynGrid(); $('wKey').value = data.wallhavenKey || ''; if (!onlineState.items.length && !onlineState.loading) $('wOnlineStatus').textContent = '选好分类、排序或标签，点「搜索」出图'; $('wallOverlay').classList.add('open'); }
   $('wallGrid').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.wall-tile') : null;
     if (!t) return;
@@ -1120,6 +1122,8 @@
     onlineState.cats = b.getAttribute('data-cats');
   });
   $('wOnlineSort').addEventListener('change', function () { onlineState.sorting = this.value; });
+  $('wKey').addEventListener('change', function () { data.wallhavenKey = this.value.trim(); markDirty('Wallhaven API Key 已更新（记得点「保存到网站」）'); });
+  $('wKeyToggle').addEventListener('click', function () { var k = $('wKey'); var show = k.type === 'password'; k.type = show ? 'text' : 'password'; this.textContent = show ? '隐藏' : '显示'; });
   $('wOnlineGo').addEventListener('click', function () { onlineState.q = $('wOnlineQ').value.trim(); loadOnline(true); });
   $('wOnlineQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { onlineState.q = this.value.trim(); loadOnline(true); } });
   $('wOnlineMore').addEventListener('click', function () { if (onlineState.page < onlineState.lastPage) { onlineState.page++; loadOnline(false); } });
