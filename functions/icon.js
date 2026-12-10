@@ -77,6 +77,9 @@ export async function onRequest(context) {
   for (const u of fallbacks) {
     if (candidates.indexOf(u) === -1) candidates.push(u);
   }
+  // 最后一道兜底：直连原站抓不到时（如 ChatGPT 这类强机器人防护、
+  // 且根目录没有 favicon.ico 的站点），按域名去 Google 图标服务取图。
+  candidates.push('https://www.google.com/s2/favicons?domain=' + encodeURIComponent(page.hostname) + '&sz=128');
 
   for (const u of candidates) {
     const icon = await tryIcon(u);
