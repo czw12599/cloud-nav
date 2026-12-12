@@ -529,12 +529,12 @@
     var onload = mode === 'info'
       ? 'this.closest(\'.ici-icon\').classList.add(\'hasicon\')'
       : 'this.parentNode.classList.add(\'hasicon\')';
-    if (l.iconType === 'image' && l.icon) return '<img class="fav" crossorigin="anonymous" alt="" src="' + esc(l.icon) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
+    if (l.iconType === 'image' && l.icon) return '<img class="fav" alt="" src="' + esc(l.icon) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
     if (l.iconType === 'iconify' && l.icon) {
       var iu = iconifyUrl(l.icon);
       if (iu) return '<img class="fav" alt="" src="' + iu + '" onload="' + onload + '" onerror="this.remove()">';
     }
-    return '<img class="fav" crossorigin="anonymous" alt="" src="/icon?url=' + encodeURIComponent(u) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
+    return '<img class="fav" alt="" src="/icon?url=' + encodeURIComponent(u) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
   }
   function displayUrl(l) { return (!autoNet() && netMode === 'lan' && l.lan) ? l.lan : l.url; }
 
@@ -1542,7 +1542,12 @@
         } catch (e) { $('mIconUrl').value = cands[idx]; }
         mPreview();
       };
-      im.onerror = function () { idx++; tryNext(); };
+      im.onerror = function () {
+        var im2 = new Image();
+        im2.onload = function () { $('mIconUrl').value = cands[idx]; mPreview(); };
+        im2.onerror = function () { idx++; tryNext(); };
+        im2.src = cands[idx];
+      };
       im.src = cands[idx];
     };
     tryNext();
