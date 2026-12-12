@@ -515,6 +515,7 @@
     var origin = '';
     try { origin = new URL(img.getAttribute('data-url')).origin; } catch (e) { origin = ''; }
     if (!origin) { img.remove(); return; }
+    if (location.protocol === 'https:' && origin.indexOf('http://') === 0) { img.remove(); return; }
     if (step === 0) { img.setAttribute('data-step', '1'); img.src = origin + '/favicon.ico'; }
     else if (step === 1) { img.setAttribute('data-step', '2'); img.src = origin + '/apple-touch-icon.png'; }
     else { img.remove(); }
@@ -529,7 +530,7 @@
     var onload = mode === 'info'
       ? 'this.closest(\'.ici-icon\').classList.add(\'hasicon\')'
       : 'this.parentNode.classList.add(\'hasicon\')';
-    if (l.iconType === 'image' && l.icon) return '<img class="fav" alt="" src="' + esc(l.icon) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
+    if (l.iconType === 'image' && l.icon && !(location.protocol === 'https:' && /^http:\/\//i.test(l.icon))) return '<img class="fav" alt="" src="' + esc(l.icon) + '" data-url="' + esc(u) + '" data-step="0" onload="' + onload + '" onerror="favErr(this)">';
     if (l.iconType === 'iconify' && l.icon) {
       var iu = iconifyUrl(l.icon);
       if (iu) return '<img class="fav" alt="" src="' + iu + '" onload="' + onload + '" onerror="this.remove()">';
