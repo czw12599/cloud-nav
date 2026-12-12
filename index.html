@@ -597,18 +597,6 @@
         var l = cat.links[li]; if (!l) return;
         var src = img.getAttribute('src') || '';
         if (!src || src.indexOf('data:') === 0) return;
-        if (l.iconType === 'iconify') return;
-        // 图标抓到就嵌入保存：转成编码存进数据，以后直接显示不再现抓
-        try {
-          var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
-          cv.getContext('2d').drawImage(img, 0, 0, 128, 128);
-          var durl = cv.toDataURL('image/png');
-          if (durl && durl.length > 100) {
-            l.iconType = 'image'; l.icon = durl;
-            markDirty('「' + l.name + '」的图标已嵌入数据（记得点「保存到网站」）');
-            return;
-          }
-        } catch (e) { /* 跨域污染画布时退回存地址 */ }
         if (!l.iconType) { l.iconType = 'image'; l.icon = src; markDirty('「' + l.name + '」的图标已存入数据（记得点「保存到网站」）'); }
         else if (l.iconType === 'image' && (l.icon || '').indexOf('/icon?url=') === 0 && l.icon !== src) { l.icon = src; markDirty('「' + l.name + '」的图标已换成可直达的地址（记得点「保存到网站」）'); }
       };
