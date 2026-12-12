@@ -403,26 +403,10 @@
     <div class="wall-grid" id="wallGrid"></div>
     <div class="mLabel" style="margin-top:16px">动态壁纸</div>
     <div class="wall-grid" id="wallDynGrid"></div>
-    <div class="mLabel" style="margin-top:16px">在线壁纸 · Wallhaven</div>
-    <div class="f-row"><label>API Key</label><input type="password" class="dInput grow" id="wKey" placeholder="粘贴 Wallhaven API Key（没有 Key 经常限流加载失败）"><button class="mBtn dim" id="wKeyToggle">显示</button></div>
-    <div class="f-row" style="margin-top:0"><span style="font-size:12.5px;color:#9a9aa2">wallhaven.cc 免费注册后，在「设置 → 账号」里复制 API Key 填到上面，填完记得点「保存到网站」，之后自动生效，不用去 Cloudflare。</span></div>
-    <div class="f-row" style="flex-wrap:wrap;gap:6px;align-items:center">
-      <div class="wp-chips" id="wOnlineCats">
-        <button class="chip on" data-cats="111">全部</button>
-        <button class="chip" data-cats="100">综合</button>
-        <button class="chip" data-cats="010">动漫</button>
-        <button class="chip" data-cats="001">人物</button>
-      </div>
-      <select class="dInput" id="wOnlineSort" style="width:auto">
-        <option value="toplist">热门</option>
-        <option value="date_added">最新</option>
-        <option value="random">随机</option>
-      </select>
-      <input type="text" class="dInput grow" id="wOnlineQ" placeholder="搜标签，如 nature、city（英文效果更好）">
-      <button class="mBtn" id="wOnlineGo">搜索</button>
-    </div>
-    <div class="wall-grid" id="wallOnlineGrid"></div>
-    <div class="f-row"><button class="mBtn dim" id="wOnlineMore" style="display:none">加载更多</button><span id="wOnlineStatus" style="font-size:12.5px;color:#9a9aa2"></span></div>
+    <div class="mLabel" style="margin-top:16px">必应每日壁纸</div>
+    <div class="f-row" style="align-items:center"><label style="flex:none">每天自动换</label><input type="checkbox" id="wBingAuto" style="width:18px;height:18px"><span style="font-size:12.5px;color:#9a9aa2">开了之后每天打开导航页自动用当天必应壁纸（记得点「保存到网站」）</span></div>
+    <div class="wall-grid" id="wallBingGrid"></div>
+    <div class="f-row"><span id="wBingStatus" style="font-size:12.5px;color:#9a9aa2"></span></div>
     <div class="f-row"><label>视频链接</label><input type="text" class="dInput grow" id="wVideoUrl" placeholder="粘贴 mp4 / webm 视频地址，点应用变动态视频壁纸"><button class="mBtn" id="wVideoApply">应用</button></div>
     <div class="f-row"><label>本地视频</label><button class="mBtn dim" id="wVideoUploadBtn">⤒ 上传视频</button><input type="file" id="wVideoFile" accept="video/*" style="display:none"><span style="font-size:12.5px;color:#9a9aa2">视频超过约 5MB 保存到网站时可能失败，建议用视频链接</span></div>
     <div class="f-row"><label>图片链接</label><input type="text" class="dInput grow" id="wUrl" placeholder="粘贴图片地址，点应用立即换上"><button class="mBtn" id="wUrlApply">应用</button></div>
@@ -950,6 +934,7 @@
     data = j;
     if (data.panel) { for (var k in data.panel) panel[k] = data.panel[k]; }
     applyPanel(); render(); renderColors();
+    if (data.bingDaily) applyBingDaily();
   }).catch(function () { $('cats').innerHTML = '<p class="empty-note">链接数据加载失败，请刷新重试。</p>'; });
 
   // ===== 打开项目：左键 / 中键 / 右键菜单 =====
@@ -1243,7 +1228,7 @@
   function setWallpaper(v) {
     data.wallpaper = v;
     applyPanel();
-    renderWallGrid(); renderDynGrid(); renderOnlineGrid();
+    renderWallGrid(); renderDynGrid(); renderBingGrid();
     markDirty('壁纸已更换（记得点「保存到网站」）');
   }
   function renderWallGrid() {
@@ -1268,7 +1253,7 @@
       return '<div class="wall-tile' + ((data.wallpaper || '') === w.v ? ' on' : '') + '" data-di="' + i + '"><div class="wt-img" style="background:' + w.css + '"></div><div class="wt-name">' + w.name + '</div></div>';
     }).join('');
   }
-  function openWallpaper() { renderWallGrid(); renderDynGrid(); $('wKey').value = data.wallhavenKey || ''; if (!onlineState.items.length && !onlineState.loading) $('wOnlineStatus').textContent = '选好分类、排序或标签，点「搜索」出图'; $('wallOverlay').classList.add('open'); }
+  function openWallpaper() { renderWallGrid(); renderDynGrid(); $('wBingAuto').checked = !!data.bingDaily; loadBing(); $('wallOverlay').classList.add('open'); }
   $('wallGrid').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.wall-tile') : null;
     if (!t) return;
@@ -1280,70 +1265,46 @@
     setWallpaper(DYN_WALLPAPERS[parseInt(t.getAttribute('data-di'), 10)].v);
   });
 
-  // ===== 在线壁纸（Wallhaven，经本站 /wallpaper 代理，只取 SFW） =====
-  var onlineState = { cats: '111', sorting: 'toplist', q: '', page: 1, lastPage: 1, items: [], loaded: false, loading: false };
-  function renderOnlineGrid() {
-    var g = $('wallOnlineGrid');
+  // ===== 必应每日壁纸（经本站 /wallpaper 代理取最近 8 天） =====
+  var bingState = { items: [], loading: false, loaded: false };
+  function renderBingGrid() {
+    var g = $('wallBingGrid');
     if (!g) return;
-    g.innerHTML = onlineState.items.map(function (w, i) {
-      return '<div class="wall-tile' + ((data.wallpaper || '') === w.path ? ' on' : '') + '" data-oi="' + i + '"><div class="wt-img" style="background-image:url(' + w.thumb + ')"></div><div class="wt-name">' + w.res + '</div></div>';
+    g.innerHTML = bingState.items.map(function (w, i) {
+      return '<div class="wall-tile' + ((data.wallpaper || '') === w.url ? ' on' : '') + '" data-bi="' + i + '" title="' + (w.title || '') + '"><div class="wt-img" style="background-image:url(' + w.thumb + ')"></div><div class="wt-name">' + w.date + '</div></div>';
     }).join('');
-    $('wOnlineMore').style.display = onlineState.page < onlineState.lastPage ? '' : 'none';
   }
-  function loadOnline(reset) {
-    if (onlineState.loading) return;
-    if (reset) { onlineState.page = 1; onlineState.items = []; }
-    onlineState.loading = true;
-    $('wOnlineStatus').textContent = '加载中…';
-    loadOnlineTry(1);
+  function loadBing() {
+    if (bingState.loading || bingState.loaded) { renderBingGrid(); return; }
+    bingState.loading = true;
+    $('wBingStatus').textContent = '加载必应壁纸中…';
+    fetch('/wallpaper?bing=1&_t=' + Date.now(), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      bingState.loading = false;
+      if (!j.items || !j.items.length) { $('wBingStatus').textContent = '必应壁纸加载失败，稍后再试'; return; }
+      bingState.items = j.items; bingState.loaded = true;
+      $('wBingStatus').textContent = '';
+      renderBingGrid();
+    }).catch(function () { bingState.loading = false; $('wBingStatus').textContent = '必应壁纸加载失败（网络不通）'; });
   }
-  function loadOnlineTry(retryLeft) {
-    var qs = '?cats=' + onlineState.cats + '&sorting=' + onlineState.sorting + '&page=' + onlineState.page + (onlineState.q ? '&q=' + encodeURIComponent(onlineState.q) : '') + '&_t=' + Date.now();
-    fetch('/wallpaper' + qs, { credentials: 'same-origin' }).then(function (r) {
-      return r.text().then(function (txt) {
-        var j = null;
-        try { j = JSON.parse(txt); } catch (e) { }
-        if (!j) {
-          if (txt.indexOf('登录') >= 0) { onlineState.loading = false; $('wOnlineStatus').textContent = '登录状态已过期：刷新页面重新登录后，再打开壁纸试试'; return; }
-          if (retryLeft > 0) { setTimeout(function () { loadOnlineTry(retryLeft - 1); }, 1500); return; }
-          onlineState.loading = false;
-          $('wOnlineStatus').textContent = '加载失败（接口返回异常 ' + r.status + '），把这行发我看看';
-          return;
-        }
-        onlineState.loading = false;
-        if (!j.items) { $('wOnlineStatus').textContent = '加载失败（' + (j.error || '未知错误') + '），把这行发我看看'; return; }
-        onlineState.items = onlineState.items.concat(j.items);
-        onlineState.lastPage = j.lastPage || onlineState.page;
-        onlineState.loaded = true;
-        $('wOnlineStatus').textContent = onlineState.items.length ? '' : '没有找到壁纸，换个标签试试';
-        renderOnlineGrid();
-      });
-    }).catch(function () {
-      if (retryLeft > 0) { setTimeout(function () { loadOnlineTry(retryLeft - 1); }, 1500); return; }
-      onlineState.loading = false;
-      $('wOnlineStatus').textContent = '加载失败（网络不通），把这行发我看看';
-    });
-  }
-  $('wallOnlineGrid').addEventListener('click', function (e) {
+  $('wallBingGrid').addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('.wall-tile') : null;
     if (!t) return;
-    var w = onlineState.items[parseInt(t.getAttribute('data-oi'), 10)];
-    if (w) setWallpaper(w.path);
+    var w = bingState.items[parseInt(t.getAttribute('data-bi'), 10)];
+    if (w) setWallpaper(w.url);
   });
-  $('wOnlineCats').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.chip') : null;
-    if (!b) return;
-    var chips = this.querySelectorAll('.chip');
-    for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
-    b.classList.add('on');
-    onlineState.cats = b.getAttribute('data-cats');
+  $('wBingAuto').addEventListener('change', function () {
+    data.bingDaily = this.checked;
+    markDirty(this.checked ? '已开启每天自动换必应壁纸（记得点「保存到网站」）' : '已关闭每天自动换必应壁纸（记得点「保存到网站」）');
+    if (this.checked) applyBingDaily();
   });
-  $('wOnlineSort').addEventListener('change', function () { onlineState.sorting = this.value; });
-  $('wKey').addEventListener('change', function () { data.wallhavenKey = this.value.trim(); markDirty('Wallhaven API Key 已更新（记得点「保存到网站」）'); });
-  $('wKeyToggle').addEventListener('click', function () { var k = $('wKey'); var show = k.type === 'password'; k.type = show ? 'text' : 'password'; this.textContent = show ? '隐藏' : '显示'; });
-  $('wOnlineGo').addEventListener('click', function () { onlineState.q = $('wOnlineQ').value.trim(); loadOnline(true); });
-  $('wOnlineQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { onlineState.q = this.value.trim(); loadOnline(true); } });
-  $('wOnlineMore').addEventListener('click', function () { if (onlineState.page < onlineState.lastPage) { onlineState.page++; loadOnline(false); } });
+  function applyBingDaily() {
+    fetch('/wallpaper?bing=1&_t=' + Date.now(), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.items && j.items.length && data.wallpaper !== j.items[0].url) {
+        data.wallpaper = j.items[0].url;
+        applyPanel();
+      }
+    }).catch(function () {});
+  }
   $('wVideoApply').addEventListener('click', function () {
     var v = $('wVideoUrl').value.trim();
     if (!v) { alert('先粘贴视频地址'); return; }
