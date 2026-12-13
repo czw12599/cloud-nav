@@ -1658,7 +1658,7 @@
   });
 </script>
 <script>
-  // 时钟 + 天气（优先浏览器定位，同 Edge 方式；拒绝/失败回落 IP 定位，再失败用默认城市）
+  // 时钟 + 天气（按访客 IP 定位，失败回落默认城市）
   function tickClock() {
     var week = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
     function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1676,13 +1676,13 @@
         .then(function (j) {
           var c = j.current || {};
           var t = wxText[c.weather_code] || '';
-          document.getElementById('weather').textContent = '· ' + (wxLoc.name ? wxLoc.name + ' ' : '') + t + ' ' + Math.round(c.temperature_2m) + '°C';
+          document.getElementById('weather').textContent = '· ' + wxLoc.name + ' ' + t + ' ' + Math.round(c.temperature_2m) + '°C';
         })
         .catch(function () {});
     }
     function applyLoc(lat, lon, city) {
       wxLoc.lat = lat; wxLoc.lon = lon;
-      wxLoc.name = city || '';
+      if (city) wxLoc.name = city;
       loadWx();
       fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=zh')
         .then(function (r) { return r.json(); })
@@ -1692,7 +1692,7 @@
         })
         .catch(function () {});
     }
-    function locateByIp() {
+    function locate() {
       fetch('https://ipwho.is/')
         .then(function (r) { return r.json(); })
         .then(function (j) {
@@ -1708,15 +1708,6 @@
             })
             .catch(function () { loadWx(); });
         });
-    }
-    function locate() {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          function (pos) { applyLoc(pos.coords.latitude, pos.coords.longitude, ''); },
-          function () { locateByIp(); },
-          { timeout: 8000, maximumAge: 30 * 60 * 1000 }
-        );
-      } else { locateByIp(); }
     }
     locate(); setInterval(loadWx, 30 * 60 * 1000);
   })();
