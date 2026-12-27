@@ -902,6 +902,41 @@
           ctx.bezierCurveTo(-pt.s * 0.7, pt.s * 0.8, -pt.s * 0.9, -pt.s * 0.4, 0, -pt.s);
           ctx.fill(); ctx.restore();
         });
+      } else if (mode === 'nebula' || mode === 'smoke' || mode === 'pulse') {
+        ctx.fillStyle = mode === 'smoke' ? '#020a14' : (mode === 'pulse' ? '#0d0014' : '#070014');
+        ctx.fillRect(0, 0, W, H);
+        var blob = function (x, y, r, col, a) {
+          var gb = ctx.createRadialGradient(x, y, 0, x, y, r);
+          gb.addColorStop(0, col + a + ')'); gb.addColorStop(1, col + '0)');
+          ctx.fillStyle = gb; ctx.fillRect(0, 0, W, H);
+        };
+        if (mode === 'nebula') {
+          var cn = ['rgba(255,45,149,', 'rgba(0,240,255,', 'rgba(146,84,222,', 'rgba(0,255,170,', 'rgba(255,140,0,'];
+          for (var kn = 0; kn < 5; kn++) blob(W * (0.15 + 0.18 * kn) + Math.sin(t * 0.008 + kn * 2.3) * W * 0.14, H * 0.42 + Math.cos(t * 0.006 + kn * 1.9) * H * 0.2, W * 0.48, cn[kn], '0.42');
+        } else if (mode === 'smoke') {
+          var cs = ['rgba(0,200,255,', 'rgba(0,255,200,', 'rgba(80,120,255,', 'rgba(200,0,255,'];
+          for (var ks = 0; ks < 6; ks++) blob(W * ((ks * 0.19 + 0.08) % 1) + Math.sin(t * 0.005 + ks * 1.7) * W * 0.1, H * (0.25 + 0.13 * ks) + Math.cos(t * 0.004 + ks) * H * 0.08, W * 0.55, cs[ks % 4], '0.3');
+        } else {
+          var cp = ['rgba(255,45,149,', 'rgba(146,84,222,', 'rgba(0,180,255,'];
+          for (var kp = 0; kp < 3; kp++) blob(W * (0.25 + 0.25 * kp), H * 0.45, W * 0.52, cp[kp], (0.32 + 0.24 * Math.sin(t * 0.02 + kp * 2.1)).toFixed(2));
+        }
+      } else if (mode.indexOf('neon-') === 0) {
+        var TH = {
+          'neon-sunset': ['#3d1030', ['rgba(255,60,140,', 'rgba(255,140,60,', 'rgba(255,220,80,', 'rgba(220,80,240,']],
+          'neon-ocean': ['#063a5c', ['rgba(30,220,255,', 'rgba(30,255,230,', 'rgba(90,150,255,', 'rgba(30,190,255,']],
+          'neon-grape': ['#36005c', ['rgba(240,100,255,', 'rgba(255,100,240,', 'rgba(180,110,255,', 'rgba(255,140,190,']],
+          'neon-mint': ['#064a2e', ['rgba(30,255,200,', 'rgba(170,255,170,', 'rgba(30,255,240,', 'rgba(220,255,150,']],
+          'neon-rainbow': ['#20004a', ['rgba(255,100,100,', 'rgba(255,220,80,', 'rgba(100,255,160,', 'rgba(80,220,255,', 'rgba(240,100,255,']],
+          'neon-ember': ['#421a04', ['rgba(255,130,50,', 'rgba(255,200,80,', 'rgba(255,80,80,', 'rgba(255,240,150,']]
+        }[mode];
+        ctx.fillStyle = TH[0]; ctx.fillRect(0, 0, W, H);
+        for (var kt = 0; kt < TH[1].length; kt++) {
+          var bx2 = W * (0.12 + 0.2 * kt) + Math.sin(t * 0.008 + kt * 2.3) * W * 0.15;
+          var by2 = H * 0.42 + Math.cos(t * 0.006 + kt * 1.9) * H * 0.22;
+          var rgt = ctx.createRadialGradient(bx2, by2, 0, bx2, by2, W * 0.55);
+          rgt.addColorStop(0, TH[1][kt] + '0.8)'); rgt.addColorStop(1, TH[1][kt] + '0)');
+          ctx.fillStyle = rgt; ctx.fillRect(0, 0, W, H);
+        }
       } else if (mode === 'halo') {
         var gh = ctx.createLinearGradient(0, 0, W, H);
         gh.addColorStop(0, '#160b33'); gh.addColorStop(1, '#3a1160');
@@ -1252,12 +1287,17 @@
     }).join('');
   }
   var DYN_WALLPAPERS = [
-    { v: 'anim:aurora', name: '极光 ✦ 动态', css: 'linear-gradient(135deg,#04121e,#0a3d2e)' },
-    { v: 'anim:flow', name: '流光 ✦ 动态', css: 'linear-gradient(135deg,#7b2ff7,#f107a3)' },
-    { v: 'anim:rain', name: '雨夜 ✦ 动态', css: 'linear-gradient(180deg,#0a1626,#12283f)' },
-    { v: 'anim:sakura', name: '樱花 ✦ 动态', css: 'linear-gradient(135deg,#fff0f3,#ffd6e0)' },
     { v: 'anim:bubbles', name: '泡泡 ✦ 动态', css: 'linear-gradient(135deg,#241b4d,#4a3a8a)' },
-    { v: 'anim:halo', name: '彩色光晕气泡 ✦ 动态', css: 'linear-gradient(135deg,#160b33,#7b2ff7)' }
+    { v: 'anim:halo', name: '彩色光晕气泡 ✦ 动态', css: 'linear-gradient(135deg,#160b33,#7b2ff7)' },
+    { v: 'anim:nebula', name: '霓虹星云 ✦ 动态', css: 'linear-gradient(135deg,#070014,#ff2d95)' },
+    { v: 'anim:smoke', name: '霓虹烟雾 ✦ 动态', css: 'linear-gradient(135deg,#020a14,#00c8ff)' },
+    { v: 'anim:pulse', name: '霓虹呼吸光 ✦ 动态', css: 'linear-gradient(135deg,#0d0014,#9254de)' },
+    { v: 'anim:neon-sunset', name: '霓虹晚霞 ✦ 动态', css: 'linear-gradient(135deg,#3d1030,#ff3c8c)' },
+    { v: 'anim:neon-ocean', name: '霓虹深海 ✦ 动态', css: 'linear-gradient(135deg,#063a5c,#1edcff)' },
+    { v: 'anim:neon-grape', name: '霓虹葡萄 ✦ 动态', css: 'linear-gradient(135deg,#36005c,#f064ff)' },
+    { v: 'anim:neon-mint', name: '霓虹薄荷 ✦ 动态', css: 'linear-gradient(135deg,#064a2e,#1effc8)' },
+    { v: 'anim:neon-rainbow', name: '霓虹彩虹 ✦ 动态', css: 'linear-gradient(135deg,#20004a,#ff6464)' },
+    { v: 'anim:neon-ember', name: '霓虹余烬 ✦ 动态', css: 'linear-gradient(135deg,#421a04,#ff8232)' }
   ];
   function renderDynGrid() {
     $('wallDynGrid').innerHTML = DYN_WALLPAPERS.map(function (w, i) {
