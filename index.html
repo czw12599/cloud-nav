@@ -902,6 +902,20 @@
           ctx.bezierCurveTo(-pt.s * 0.7, pt.s * 0.8, -pt.s * 0.9, -pt.s * 0.4, 0, -pt.s);
           ctx.fill(); ctx.restore();
         });
+      } else if (mode === 'halo') {
+        var gh = ctx.createLinearGradient(0, 0, W, H);
+        gh.addColorStop(0, '#160b33'); gh.addColorStop(1, '#3a1160');
+        ctx.fillStyle = gh; ctx.fillRect(0, 0, W, H);
+        wallAnim.bubs.forEach(function (b) {
+          b.y -= b.v * 0.6; b.p += 0.01; b.x += Math.sin(b.p) * 0.6;
+          if (b.y < -120) { b.y = H + 120; b.x = Math.random() * W; }
+          var rr = b.r * 4;
+          var rgh = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, rr);
+          rgh.addColorStop(0, 'hsla(' + b.hue + ',90%,65%,0.5)');
+          rgh.addColorStop(1, 'hsla(' + b.hue + ',90%,65%,0)');
+          ctx.fillStyle = rgh;
+          ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, 6.2832); ctx.fill();
+        });
       } else if (mode === 'bubbles') {
         var gu = ctx.createLinearGradient(0, 0, 0, H);
         gu.addColorStop(0, '#241b4d'); gu.addColorStop(1, '#4a3a8a');
@@ -1242,7 +1256,8 @@
     { v: 'anim:flow', name: '流光 ✦ 动态', css: 'linear-gradient(135deg,#7b2ff7,#f107a3)' },
     { v: 'anim:rain', name: '雨夜 ✦ 动态', css: 'linear-gradient(180deg,#0a1626,#12283f)' },
     { v: 'anim:sakura', name: '樱花 ✦ 动态', css: 'linear-gradient(135deg,#fff0f3,#ffd6e0)' },
-    { v: 'anim:bubbles', name: '泡泡 ✦ 动态', css: 'linear-gradient(135deg,#241b4d,#4a3a8a)' }
+    { v: 'anim:bubbles', name: '泡泡 ✦ 动态', css: 'linear-gradient(135deg,#241b4d,#4a3a8a)' },
+    { v: 'anim:halo', name: '彩色光晕气泡 ✦ 动态', css: 'linear-gradient(135deg,#160b33,#7b2ff7)' }
   ];
   function renderDynGrid() {
     $('wallDynGrid').innerHTML = DYN_WALLPAPERS.map(function (w, i) {
