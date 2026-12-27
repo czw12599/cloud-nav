@@ -688,12 +688,12 @@
         ctx.globalAlpha = 1;
       } else if (mode === 'aurora') {
         ctx.fillStyle = '#04121e'; ctx.fillRect(0, 0, W, H);
-        var cols = ['rgba(38,222,129,', 'rgba(34,158,217,', 'rgba(146,84,222,'];
-        for (var k = 0; k < 3; k++) {
-          var bx = W * (0.25 + 0.25 * k) + Math.sin(t * 0.006 + k * 2.1) * W * 0.16;
-          var by = H * 0.32 + Math.cos(t * 0.004 + k * 1.7) * H * 0.12;
-          var rg = ctx.createRadialGradient(bx, by, 0, bx, by, W * 0.42);
-          rg.addColorStop(0, cols[k] + '0.5)'); rg.addColorStop(1, cols[k] + '0)');
+        var cols = ['rgba(38,222,129,', 'rgba(34,158,217,', 'rgba(146,84,222,', 'rgba(241,7,163,'];
+        for (var k = 0; k < 4; k++) {
+          var bx = W * (0.18 + 0.22 * k) + Math.sin(t * 0.011 + k * 2.1) * W * 0.18;
+          var by = H * 0.36 + Math.cos(t * 0.008 + k * 1.7) * H * 0.18;
+          var rg = ctx.createRadialGradient(bx, by, 0, bx, by, W * 0.5);
+          rg.addColorStop(0, cols[k] + '0.6)'); rg.addColorStop(1, cols[k] + '0)');
           ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
         }
       } else if (mode === 'flow') {
